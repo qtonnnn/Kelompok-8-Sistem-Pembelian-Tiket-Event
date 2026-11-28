@@ -125,6 +125,33 @@ def tampilkan_event_dan_stok ():
         )
     print ("-------------------------------------------")
 
+def kelola_info_event ():
+    """Mengubah detail informasi event (nama, tanggal, lokasi)."""
+    print ("\n===========================================")
+    print ("          KELOLA INFORMASI EVENT")
+    print ("===========================================")
+    print ("Tekan Enter jika tidak ingin mengubah data.\n")
+
+    nama_baru =input (f"Nama Event [{info_event['nama']}]: ").strip ()
+    tanggal_baru =input (f"Tanggal    [{info_event['tanggal']}]: ").strip ()
+    lokasi_baru =input (f"Lokasi     [{info_event['lokasi']}]: ").strip ()
+
+    if not nama_baru and not tanggal_baru and not lokasi_baru :
+        print ("[INFO] Tidak ada perubahan pada informasi event.")
+        return 
+
+    if nama_baru :
+        info_event ["nama"]=nama_baru 
+    if tanggal_baru :
+        info_event ["tanggal"]=tanggal_baru 
+    if lokasi_baru :
+        info_event ["lokasi"]=lokasi_baru 
+
+    print ("\n[BERHASIL] Informasi event berhasil diperbarui.")
+    print ("Nama Event :",info_event ["nama"])
+    print ("Tanggal    :",info_event ["tanggal"])
+    print ("Lokasi     :",info_event ["lokasi"])
+
 def ubah_stok_tiket ():
     """Mengubah stok total kelas yang sudah tersedia."""
     id_kelas =input ("Masukkan ID kelas yang stoknya akan diubah: ").strip ().upper ()
@@ -891,10 +918,11 @@ def jalankan_program():
         print("7. Kelola Katalog F&B")
         print("8. Ubah Stok Tiket")
         print("9. Kelola Denah Tempat Duduk")
-        print("10. Keluar Program")
+        print("10. Kelola Info Event")
+        print("11. Keluar Program")
 
         try:
-            pilihan_menu = int(input("Pilih Menu (1-10): "))
+            pilihan_menu = int(input("Pilih Menu (1-11): "))
             if pilihan_menu == 1:
                 tampilkan_event_dan_stok()
             elif pilihan_menu == 2:
@@ -914,13 +942,15 @@ def jalankan_program():
             elif pilihan_menu == 9:
                 kelola_denah_kursi()
             elif pilihan_menu == 10:
+                kelola_info_event()
+            elif pilihan_menu == 11:
                 print(
                     "\nTerima kasih telah menggunakan "
                     "EventTix Admin CLI. Sampai jumpa!"
                 )
                 break
             else:
-                print("[ERROR] Menu tidak tersedia! Pilih angka 1-10.")
+                print("[ERROR] Menu tidak tersedia! Pilih angka 1-11.")
         except ValueError:
             print("[ERROR] Input harus berupa bilangan bulat angka!")
 
