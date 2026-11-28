@@ -882,6 +882,17 @@ def cari_dan_batal_transaksi ():
         kelas_tiket [transaksi ["id_kelas"]]["nama"],
         f"x{transaksi['jumlah_tiket']}",
         )
+        if transaksi ["kursi"]:
+            teks_kursi =", ".join (
+            kursi [2 ]for kursi in transaksi ["kursi"]
+            )
+            print ("Kursi          :",teks_kursi )
+        if transaksi ["pesanan_fnb"]:
+            daftar_item_fnb =", ".join (
+            f"{item['nama']} (x{item['jumlah']})"
+            for item in transaksi ["pesanan_fnb"]
+            )
+            print ("F&B            :",daftar_item_fnb )
         print ("Status         :",transaksi ["status"])
         print ("Total Biaya    :",f"Rp{transaksi['total_bayar']:.0f}")
 
