@@ -167,6 +167,12 @@ def ubah_stok_tiket ():
     if id_kelas not in kelas_tiket :
         print ("[ERROR] ID kelas tidak ditemukan.")
         return 
+    if kelas_tiket [id_kelas ]["jenis"]=="duduk":
+        print (
+        f"[ERROR] Stok kelas {id_kelas} (bertipe duduk) mengikuti denah kursi. "
+        "Gunakan menu Kelola Denah Tempat Duduk untuk mengubah jumlah atau status kursi."
+        )
+        return 
 
     jumlah_terjual =hitung_terjual (id_kelas )
     print (
