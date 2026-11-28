@@ -94,6 +94,14 @@ def hitung_total_pendapatan_rekursif (daftar_id_transaksi ,indeks =0 ):
     daftar_id_transaksi ,indeks +1 
     )
 
+def minta_konfirmasi (pesan ):
+    """Meminta input konfirmasi y/n hingga pengguna memasukkan pilihan valid."""
+    while True :
+        jawaban =input (pesan ).strip ().lower ()
+        if jawaban in ("y","n"):
+            return jawaban =="y"
+        print ("[ERROR] Pilihan tidak valid! Masukkan 'y' atau 'n'.")
+
 
 
 
@@ -583,10 +591,9 @@ def hapus_item_fnb ():
         )
         return 
 
-    konfirmasi =input (
+    if not minta_konfirmasi (
     f"Hapus item {katalog_fnb[id_item]['nama']}? (y/n): "
-    ).strip ().lower ()
-    if konfirmasi !="y":
+    ):
         print ("[INFO] Penghapusan item dibatalkan.")
         return 
 
@@ -731,10 +738,7 @@ def proses_pemesanan ():
         pesanan_fnb =[]
         if data_kelas ["fnb_tersedia"]:
             tampilkan_katalog_fnb ()
-            tambah_fnb =input (
-            "Apakah pembeli ingin menambah F&B? (y/n): "
-            ).strip ().lower ()
-            if tambah_fnb =="y":
+            if minta_konfirmasi ("Apakah pembeli ingin menambah F&B? (y/n): "):
                 while True :
                     id_item_fnb =input (
                     "Masukkan ID F&B (atau tekan Enter untuk selesai): "
@@ -811,8 +815,7 @@ def proses_pemesanan ():
         print (f"TOTAL BAYAR    : Rp{total_akhir:.0f}")
         print ("===========================================")
 
-        konfirmasi =input ("Simpan dan Konfirmasi Pesanan? (y/n): ").strip ().lower ()
-        if konfirmasi !="y":
+        if not minta_konfirmasi ("Simpan dan Konfirmasi Pesanan? (y/n): "):
             print ("[CANCEL] Pesanan dibatalkan sebelum disimpan.")
             return 
 
@@ -900,10 +903,7 @@ def cari_dan_batal_transaksi ():
             print ("[INFO] Pesanan ini sudah pernah dibatalkan sebelumnya.")
             return 
 
-        pilihan =input (
-        "\nApakah ingin membatalkan pesanan ini? (y/n): "
-        ).strip ().lower ()
-        if pilihan =="y":
+        if minta_konfirmasi ("\nApakah ingin membatalkan pesanan ini? (y/n): "):
 
             for indeks_baris ,indeks_kolom ,_ in transaksi ["kursi"]:
                 denah_kursi [indeks_baris ][indeks_kolom ]="O"
