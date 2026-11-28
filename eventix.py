@@ -200,17 +200,23 @@ def tampilkan_denah_kursi ():
     (len (baris_kursi )for baris_kursi in denah_kursi ),
     default =0 ,
     )
-    judul_kolom ="  ".join (
-    f"Kolom {nomor_kolom}"
+    lebar_nama_kelas =max (
+    (len (kelas_tiket [kelas_baris [i ]]["nama"])for i in range (len (denah_kursi ))),
+    default =7 ,
+    )
+    lebar_kolom =max (9 ,len (f"Kolom {jumlah_kolom_maksimum}")+2 )
+    indentasi_header =" "*(11 +lebar_nama_kelas )
+    judul_kolom ="".join (
+    f"{f'Kolom {nomor_kolom}':<{lebar_kolom}}"
     for nomor_kolom in range (1 ,jumlah_kolom_maksimum +1 )
     )
-    print (f"        {judul_kolom}")
+    print (f"{indentasi_header}{judul_kolom}")
     for indeks_baris ,baris_kursi in enumerate (denah_kursi ):
         label_baris_kursi =label_baris [indeks_baris ]
         nama_kelas =kelas_tiket [kelas_baris [indeks_baris ]]["nama"]
-        print (f"Baris {label_baris_kursi} ({nama_kelas:<7}) ",end ="")
+        print (f"Baris {label_baris_kursi} ({nama_kelas:<{lebar_nama_kelas}}) ",end ="")
         for status_kursi in baris_kursi :
-            print (f"[{status_kursi}]      ",end ="")
+            print (f"{f'[{status_kursi}]':<{lebar_kolom}}",end ="")
         print ()
     print ("Keterangan: [O] = Kosong | [X] = Terisi/tidak tersedia\n")
 
