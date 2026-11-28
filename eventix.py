@@ -65,7 +65,6 @@ urutan_transaksi =1000
 hitung_pajak =lambda total_bersih :total_bersih *0.10 
 
 def hitung_terjual (id_kelas ):
-    """Hitung jumlah tiket terjual pada kelas tertentu."""
     terjual =0 
     for transaksi in data_pesanan .values ():
         if transaksi ["status"]=="Aktif"and transaksi ["id_kelas"]==id_kelas :
@@ -73,7 +72,6 @@ def hitung_terjual (id_kelas ):
     return terjual 
 
 def hitung_kursi_tersedia (id_kelas ):
-    """Hitung kursi kosong untuk kelas duduk tertentu."""
     return sum (
     status_kursi =="O"
     for indeks_baris ,baris_kursi in enumerate (denah_kursi )
@@ -82,7 +80,6 @@ def hitung_kursi_tersedia (id_kelas ):
     )
 
 def hitung_total_pendapatan_rekursif (daftar_id_transaksi ,indeks =0 ):
-    """Hitung pendapatan transaksi aktif menggunakan rekursi."""
     if indeks >=len (daftar_id_transaksi ):
         return 0 
     id_transaksi =daftar_id_transaksi [indeks ]
@@ -95,7 +92,6 @@ def hitung_total_pendapatan_rekursif (daftar_id_transaksi ,indeks =0 ):
     )
 
 def minta_konfirmasi (pesan ):
-    """Meminta input konfirmasi y/n hingga pengguna memasukkan pilihan valid."""
     while True :
         jawaban =input (pesan ).strip ().lower ()
         if jawaban in ("y","n"):
@@ -106,7 +102,6 @@ def minta_konfirmasi (pesan ):
 
 
 def tampilkan_event_dan_stok ():
-    """Menampilkan detail event & tabel stok tiket (Modul II, III, VI)"""
     print ("\n===========================================")
     print ("        INFORMASI EVENT & STOK TIKET")
     print ("===========================================")
@@ -131,7 +126,6 @@ def tampilkan_event_dan_stok ():
     print ("-------------------------------------------")
 
 def kelola_info_event ():
-    """Mengubah detail informasi event (nama, tanggal, lokasi)."""
     print ("\n===========================================")
     print ("          KELOLA INFORMASI EVENT")
     print ("===========================================")
@@ -158,7 +152,6 @@ def kelola_info_event ():
     print ("Lokasi     :",info_event ["lokasi"])
 
 def ubah_stok_tiket ():
-    """Mengubah stok total kelas yang sudah tersedia."""
     tampilkan_event_dan_stok ()
     daftar_id_kelas ="/".join (kelas_tiket )
     id_kelas =input (
@@ -196,7 +189,6 @@ def ubah_stok_tiket ():
     print (f"[BERHASIL] Stok kelas {id_kelas} diperbarui menjadi {stok_baru}.")
 
 def sinkronkan_stok_kursi (id_kelas ):
-    """Menyelaraskan stok_total kelas duduk dengan kursi tersedia dan terjual."""
     if id_kelas not in kelas_tiket or kelas_tiket [id_kelas ]["jenis"]!="duduk":
         return 
     stok_sinkron =hitung_kursi_tersedia (id_kelas )+hitung_terjual (id_kelas )
@@ -206,7 +198,6 @@ def sinkronkan_stok_kursi (id_kelas ):
     )
 
 def tampilkan_denah_kursi ():
-    """Modul IV: Visualisasi Matriks Denah Kursi 2D (Nested Loop)"""
     print ("\n===========================================")
     print ("        DENAH KURSI EVENT")
     print ("===========================================")
@@ -235,7 +226,6 @@ def tampilkan_denah_kursi ():
     print ("Keterangan: [O] = Kosong | [X] = Terisi/tidak tersedia\n")
 
 def tambah_baris_kursi ():
-    """Menambahkan baris kursi untuk kelas duduk."""
     global label_baris ,kelas_baris 
 
     if len (denah_kursi )>=26 :
@@ -289,7 +279,6 @@ def tambah_baris_kursi ():
     sinkronkan_stok_kursi (id_kelas )
 
 def tambah_kursi_pada_baris ():
-    """Menambahkan satu kursi kosong di akhir baris yang dipilih."""
     tampilkan_denah_kursi ()
     daftar_baris ="/".join (label_baris )
     label =input (
@@ -306,7 +295,6 @@ def tambah_kursi_pada_baris ():
     sinkronkan_stok_kursi (kelas_baris [indeks_baris ])
 
 def ubah_status_kursi ():
-    """Mengubah kursi kosong menjadi tidak tersedia atau sebaliknya."""
     tampilkan_denah_kursi ()
     kode_kursi =input ("Masukkan kode kursi (contoh: A1): ").strip ().upper ()
     if len (kode_kursi )<2 :
@@ -361,7 +349,6 @@ def ubah_status_kursi ():
     sinkronkan_stok_kursi (kelas_baris [indeks_baris ])
 
 def hapus_kursi_dari_baris ():
-    """Menghapus kursi terakhir pada baris jika tidak ada riwayat pemakaian."""
     tampilkan_denah_kursi ()
     daftar_baris ="/".join (label_baris )
     label =input (
@@ -403,7 +390,6 @@ def hapus_kursi_dari_baris ():
     sinkronkan_stok_kursi (kelas_baris [indeks_baris ])
 
 def hapus_baris_kursi ():
-    """Menghapus baris terakhir agar indeks baris transaksi tetap valid."""
     global label_baris ,kelas_baris 
 
     if len (denah_kursi )<=1 :
@@ -444,7 +430,6 @@ def hapus_baris_kursi ():
     sinkronkan_stok_kursi (id_kelas_dihapus )
 
 def kelola_denah_kursi ():
-    """Menu untuk mengelola baris, kursi, dan ketersediaannya."""
     while True :
         print ("\n===========================================")
         print ("       KELOLA DENAH KURSI")
@@ -481,7 +466,6 @@ def kelola_denah_kursi ():
             print ("[ERROR] Menu tidak tersedia. Pilih angka 1-7.")
 
 def tampilkan_katalog_fnb ():
-    """Menampilkan daftar makanan & minuman (Modul III & VII)"""
     print ("\n===========================================")
     print ("       KATALOG MAKANAN & MINUMAN (F&B)")
     print ("===========================================")
@@ -496,7 +480,6 @@ def tampilkan_katalog_fnb ():
     print ("-------------------------------------------")
 
 def buat_id_item_fnb (kategori_item ):
-    """Membuat ID item berdasarkan kategori tanpa memakai ulang ID lama."""
     kategori_normal =kategori_item .casefold ()
     if kategori_normal =="makanan":
         awalan_id ="F"
@@ -522,7 +505,6 @@ def buat_id_item_fnb (kategori_item ):
         nomor_id +=1 
 
 def tambah_item_fnb ():
-    """Menambahkan item baru dengan ID yang dibuat otomatis."""
     nama_item =input ("Masukkan nama item: ").strip ()
     kategori_item =input ("Masukkan kategori item: ").strip ()
     if not nama_item or not kategori_item :
@@ -561,7 +543,6 @@ def tambah_item_fnb ():
     )
 
 def ubah_item_fnb ():
-    """Mengubah data item yang sudah ada di katalog F&B."""
     if not katalog_fnb :
         print ("[INFO] Katalog F&B masih kosong.")
         return 
@@ -597,7 +578,6 @@ def ubah_item_fnb ():
     print (f"[BERHASIL] Item {id_item} berhasil diperbarui.")
 
 def hapus_item_fnb ():
-    """Menghapus item katalog yang tidak dipakai transaksi aktif."""
     if not katalog_fnb :
         print ("[INFO] Katalog F&B masih kosong.")
         return 
@@ -633,7 +613,6 @@ def hapus_item_fnb ():
     print (f"[BERHASIL] Item {id_item} berhasil dihapus.")
 
 def kelola_katalog_fnb ():
-    """Menu CRUD untuk mengelola katalog makanan dan minuman."""
     while True :
         print ("\n===========================================")
         print ("       KELOLA KATALOG F&B")
@@ -667,7 +646,6 @@ def kelola_katalog_fnb ():
 
 
 def proses_pemesanan ():
-    """Modul I-VII: Alur Lengkap Transaksi Pemesanan Tiket"""
     global urutan_transaksi 
     print ("\n-------------------------------------------")
     print ("         FORM PEMESANAN TIKET")
@@ -901,7 +879,6 @@ def proses_pemesanan ():
         print ("[ERROR] Indeks denah kursi di luar batas jangkauan!")
 
 def cari_dan_batal_transaksi ():
-    """Fitur Pencarian & Pembatalan Pesanan (Modul II, VI, VII)"""
     print ("\n-------------------------------------------")
     print ("      PENCARIAN & PEMBATALAN TRANSAKSI")
     print ("-------------------------------------------")
@@ -970,7 +947,6 @@ def cari_dan_batal_transaksi ():
         print ("[ERROR] Nomor TRX tidak ditemukan dalam database!")
 
 def tampilkan_statistik_ringkasan ():
-    """Statistik Ringkasan Penjualan menggunakan Rekursi (Modul V & VII)"""
     print ("\n===========================================")
     print ("       RINGKASAN EVENT & STATISTIK")
     print ("===========================================")
