@@ -487,9 +487,12 @@ def buat_id_item_fnb (kategori_item ):
         awalan_id ="M"
     else :
         awalan_id =next (
+        (
         karakter .upper ()
         for karakter in kategori_item 
         if karakter .isalnum ()
+        ),
+        "X",
         )
 
     id_yang_pernah_dipakai =set (katalog_fnb )
@@ -510,6 +513,9 @@ def tambah_item_fnb ():
     kategori_item =input ("Masukkan kategori item: ").strip ()
     if not nama_item or not kategori_item :
         print ("[ERROR] Nama dan kategori item tidak boleh kosong.")
+        return 
+    if not any (karakter .isalnum ()for karakter in kategori_item ):
+        print ("[ERROR] Kategori item harus mengandung huruf atau angka.")
         return 
 
     try :
