@@ -177,6 +177,16 @@ def ubah_stok_tiket ():
     kelas_tiket [id_kelas ]["stok_total"]=stok_baru 
     print (f"[BERHASIL] Stok kelas {id_kelas} diperbarui menjadi {stok_baru}.")
 
+def sinkronkan_stok_kursi (id_kelas ):
+    """Menyelaraskan stok_total kelas duduk dengan kursi tersedia dan terjual."""
+    if id_kelas not in kelas_tiket or kelas_tiket [id_kelas ]["jenis"]!="duduk":
+        return 
+    stok_sinkron =hitung_kursi_tersedia (id_kelas )+hitung_terjual (id_kelas )
+    kelas_tiket [id_kelas ]["stok_total"]=stok_sinkron 
+    print (
+    f"[INFO] Stok total kelas {id_kelas} disinkronkan menjadi {stok_sinkron}."
+    )
+
 def tampilkan_denah_kursi ():
     """Modul IV: Visualisasi Matriks Denah Kursi 2D (Nested Loop)"""
     print ("\n===========================================")
@@ -233,6 +243,7 @@ def tambah_baris_kursi ():
     f"[BERHASIL] Baris {label_baru} untuk kelas "
     f"{id_kelas} dengan {jumlah_kursi} kursi ditambahkan."
     )
+    sinkronkan_stok_kursi (id_kelas )
 
 def tambah_kursi_pada_baris ():
     """Menambahkan satu kursi kosong di akhir baris yang dipilih."""
@@ -245,6 +256,7 @@ def tambah_kursi_pada_baris ():
     denah_kursi [indeks_baris ].append ("O")
     nomor_kursi =len (denah_kursi [indeks_baris ])
     print (f"[BERHASIL] Kursi {label}{nomor_kursi} berhasil ditambahkan.")
+    sinkronkan_stok_kursi (kelas_baris [indeks_baris ])
 
 def ubah_status_kursi ():
     """Mengubah kursi kosong menjadi tidak tersedia atau sebaliknya."""
@@ -295,6 +307,7 @@ def ubah_status_kursi ():
 
     denah_kursi [indeks_baris ][indeks_kolom ]=status_baru 
     print (f"[BERHASIL] Status kursi {kode_kursi} diubah menjadi {status_baru}.")
+    sinkronkan_stok_kursi (kelas_baris [indeks_baris ])
 
 def hapus_kursi_dari_baris ():
     """Menghapus kursi terakhir pada baris jika tidak ada riwayat pemakaian."""
@@ -329,6 +342,7 @@ def hapus_kursi_dari_baris ():
 
     denah_kursi [indeks_baris ].pop ()
     print (f"[BERHASIL] Kursi {label}{nomor_kursi} berhasil dihapus.")
+    sinkronkan_stok_kursi (kelas_baris [indeks_baris ])
 
 def hapus_baris_kursi ():
     """Menghapus baris terakhir agar indeks baris transaksi tetap valid."""
@@ -358,10 +372,12 @@ def hapus_baris_kursi ():
         )
         return 
 
+    id_kelas_dihapus =kelas_baris [indeks_baris ]
     denah_kursi .pop ()
     label_baris =label_baris [:-1 ]
     kelas_baris =kelas_baris [:-1 ]
     print (f"[BERHASIL] Baris {label} berhasil dihapus.")
+    sinkronkan_stok_kursi (id_kelas_dihapus )
 
 def kelola_denah_kursi ():
     """Menu untuk mengelola baris, kursi, dan ketersediaannya."""
@@ -661,7 +677,7 @@ def proses_pemesanan ():
                 ):
                     print (
                     f"[ERROR] Kursi {kode_kursi} sudah terisi "
-                    "atau sudah Anda pilih!"
+                    "atau sudah dipilih pada pesanan ini!"
                     )
                     continue 
 
@@ -675,7 +691,7 @@ def proses_pemesanan ():
         if data_kelas ["fnb_tersedia"]:
             tampilkan_katalog_fnb ()
             tambah_fnb =input (
-            "Apakah ingin menambah F&B? (y/n): "
+            "Apakah pembeli ingin menambah F&B? (y/n): "
             ).strip ().lower ()
             if tambah_fnb =="y":
                 while True :
