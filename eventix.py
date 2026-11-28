@@ -656,6 +656,18 @@ def proses_pemesanan ():
             print ("[ERROR] Nama pembeli tidak boleh kosong!")
             return 
 
+        nama_valid =True 
+        ada_huruf =False 
+        for karakter in nama_pembeli :
+            if karakter .isalpha ():
+                ada_huruf =True 
+            elif karakter not in (" ",".","'","-"):
+                nama_valid =False 
+                break 
+        if not nama_valid or not ada_huruf :
+            print ("[ERROR] Nama pembeli hanya boleh berisi huruf dan tanda baca nama (spasi, titik, apostrof, atau tanda hubung)!")
+            return 
+
         tampilkan_event_dan_stok ()
         daftar_id_kelas ="/".join (kelas_tiket )
         id_kelas =input (
