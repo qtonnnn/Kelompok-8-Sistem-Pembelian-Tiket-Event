@@ -1,0 +1,928 @@
+info_event ={
+"nama":"Konser Musik josjiss 2026",
+"tanggal":"20 Desember 2026",
+"lokasi":"stadion gelora bangkalan",
+}
+
+
+
+kelas_tiket ={
+"REG":{
+"nama":"Reguler",
+"harga":150000 ,
+"jenis":"standing",
+"stok_total":12 ,
+"fnb_tersedia":False ,
+},
+"VIP":{
+"nama":"VIP",
+"harga":300000 ,
+"jenis":"duduk",
+"stok_total":8 ,
+"fnb_tersedia":True ,
+},
+"VVIP":{
+"nama":"VVIP",
+"harga":500000 ,
+"jenis":"duduk",
+"stok_total":8 ,
+"fnb_tersedia":True ,
+},
+}
+
+
+
+denah_kursi =[
+["O","O","O","O","O","O","O","O"],
+["O","O","O","O","O","O","O","O"],
+]
+
+
+label_baris =("A","B")
+kelas_baris =("VIP","VVIP")
+
+
+katalog_fnb ={
+"F01":{
+"nama":"Popcorn Caramel",
+"kategori":"Makanan",
+"harga":25000 ,
+"stok":20 ,
+},
+"M01":{"nama":"Ice Lemon Tea","kategori":"Minuman","harga":15000 ,"stok":30 }
+}
+
+
+data_pesanan ={}
+promo_aktif ={"ALPRO10","HEMAT20"}
+promo_terpakai =set ()
+
+
+urutan_transaksi =1000 
+
+
+
+
+
+hitung_diskon =lambda subtotal ,persentase :subtotal *(persentase /100.0 )
+hitung_pajak =lambda total_bersih :total_bersih *0.10 
+
+def hitung_terjual (id_kelas ):
+    """Hitung jumlah tiket terjual pada kelas tertentu."""
+    terjual =0 
+    for transaksi in data_pesanan .values ():
+        if transaksi ["status"]=="Aktif"and transaksi ["id_kelas"]==id_kelas :
+            terjual +=transaksi ["jumlah_tiket"]
+    return terjual 
+
+def hitung_kursi_tersedia (id_kelas ):
+    """Hitung kursi kosong untuk kelas duduk tertentu."""
+    return sum (
+    status_kursi =="O"
+    for indeks_baris ,baris_kursi in enumerate (denah_kursi )
+    if kelas_baris [indeks_baris ]==id_kelas 
+    for status_kursi in baris_kursi 
+    )
+
+def hitung_total_pendapatan_rekursif (daftar_id_transaksi ,indeks =0 ):
+    """Hitung pendapatan transaksi aktif menggunakan rekursi."""
+    if indeks >=len (daftar_id_transaksi ):
+        return 0 
+    id_transaksi =daftar_id_transaksi [indeks ]
+    transaksi =data_pesanan [id_transaksi ]
+    pendapatan_transaksi =(
+    transaksi ["total_bayar"]if transaksi ["status"]=="Aktif"else 0 
+    )
+    return pendapatan_transaksi +hitung_total_pendapatan_rekursif (
+    daftar_id_transaksi ,indeks +1 
+    )
+
+
+
+
+def tampilkan_event_dan_stok ():
+    """Menampilkan detail event & tabel stok tiket (Modul II, III, VI)"""
+    print ("\n===========================================")
+    print ("        INFORMASI EVENT & STOK TIKET")
+    print ("===========================================")
+    print ("Nama Event :",info_event ["nama"])
+    print ("Tanggal    :",info_event ["tanggal"])
+    print ("Lokasi     :",info_event ["lokasi"])
+    print ("-------------------------------------------")
+    print ("ID   | Nama Kelas     | Jenis    | Harga     | Total | Terjual | Sisa")
+    print ("-------------------------------------------")
+    for id_kelas ,data_kelas in kelas_tiket .items ():
+        jumlah_terjual =hitung_terjual (id_kelas )
+        stok_tersisa =data_kelas ["stok_total"]-jumlah_terjual 
+        if data_kelas ["jenis"]=="duduk":
+            stok_tersedia_kursi =hitung_kursi_tersedia (id_kelas )
+            stok_tersisa =min (stok_tersisa ,stok_tersedia_kursi )
+        print (
+        f"{id_kelas:<4} | {data_kelas['nama']:<14} | "
+        f"{data_kelas['jenis']:<8} | Rp{data_kelas['harga']:<7} | "
+        f"{data_kelas['stok_total']:<5} | {jumlah_terjual:<7} | "
+        f"{stok_tersisa:<4}"
+        )
+    print ("-------------------------------------------")
+
+def ubah_stok_tiket ():
+    """Mengubah stok total kelas yang sudah tersedia."""
+    id_kelas =input ("Masukkan ID kelas yang stoknya akan diubah: ").strip ().upper ()
+    if id_kelas not in kelas_tiket :
+        print ("[ERROR] ID kelas tidak ditemukan.")
+        return 
+
+    jumlah_terjual =hitung_terjual (id_kelas )
+    print (
+    f"Stok total: {kelas_tiket[id_kelas]['stok_total']}, "
+    f"tiket aktif terjual: {jumlah_terjual}"
+    )
+    try :
+        stok_baru =int (input ("Masukkan stok total baru: "))
+    except ValueError :
+        print ("[ERROR] Stok harus berupa bilangan bulat.")
+        return 
+
+    if stok_baru <jumlah_terjual :
+        print (
+        "[ERROR] Stok baru tidak boleh lebih kecil "
+        "dari jumlah tiket yang sudah terjual."
+        )
+        return 
+
+    kelas_tiket [id_kelas ]["stok_total"]=stok_baru 
+    print (f"[BERHASIL] Stok kelas {id_kelas} diperbarui menjadi {stok_baru}.")
+
+def tampilkan_denah_kursi ():
+    """Modul IV: Visualisasi Matriks Denah Kursi 2D (Nested Loop)"""
+    print ("\n===========================================")
+    print ("        DENAH KURSI EVENT")
+    print ("===========================================")
+    jumlah_kolom_maksimum =max (
+    (len (baris_kursi )for baris_kursi in denah_kursi ),
+    default =0 ,
+    )
+    judul_kolom ="  ".join (
+    f"Kolom {nomor_kolom}"
+    for nomor_kolom in range (1 ,jumlah_kolom_maksimum +1 )
+    )
+    print (f"        {judul_kolom}")
+    for indeks_baris ,baris_kursi in enumerate (denah_kursi ):
+        label_baris_kursi =label_baris [indeks_baris ]
+        nama_kelas =kelas_tiket [kelas_baris [indeks_baris ]]["nama"]
+        print (f"Baris {label_baris_kursi} ({nama_kelas:<7}) ",end ="")
+        for status_kursi in baris_kursi :
+            print (f"[{status_kursi}]      ",end ="")
+        print ()
+    print ("Keterangan: [O] = Kosong | [X] = Terisi/tidak tersedia\n")
+
+def tambah_baris_kursi ():
+    """Menambahkan baris kursi untuk kelas duduk."""
+    global label_baris ,kelas_baris 
+
+    if len (denah_kursi )>=26 :
+        print ("[ERROR] Denah hanya mendukung label baris A sampai Z.")
+        return 
+
+    id_kelas =input ("Masukkan ID kelas untuk baris baru: ").strip ().upper ()
+    if id_kelas not in kelas_tiket :
+        print ("[ERROR] ID kelas tidak ditemukan.")
+        return 
+    if kelas_tiket [id_kelas ]["jenis"]!="duduk":
+        print ("[ERROR] Baris kursi hanya bisa ditambahkan untuk kelas duduk.")
+        return 
+
+    try :
+        jumlah_kursi =int (input ("Masukkan jumlah kursi pada baris baru: "))
+    except ValueError :
+        print ("[ERROR] Jumlah kursi harus berupa bilangan bulat.")
+        return 
+    if jumlah_kursi <=0 :
+        print ("[ERROR] Jumlah kursi harus lebih dari 0.")
+        return 
+
+    label_baru =chr (ord ("A")+len (denah_kursi ))
+    denah_kursi .append (["O"]*jumlah_kursi )
+    label_baris =(*label_baris ,label_baru )
+    kelas_baris =(*kelas_baris ,id_kelas )
+    print (
+    f"[BERHASIL] Baris {label_baru} untuk kelas "
+    f"{id_kelas} dengan {jumlah_kursi} kursi ditambahkan."
+    )
+
+def tambah_kursi_pada_baris ():
+    """Menambahkan satu kursi kosong di akhir baris yang dipilih."""
+    label =input ("Masukkan label baris (contoh: A): ").strip ().upper ()
+    if label not in label_baris :
+        print ("[ERROR] Baris kursi tidak ditemukan.")
+        return 
+
+    indeks_baris =label_baris .index (label )
+    denah_kursi [indeks_baris ].append ("O")
+    nomor_kursi =len (denah_kursi [indeks_baris ])
+    print (f"[BERHASIL] Kursi {label}{nomor_kursi} berhasil ditambahkan.")
+
+def ubah_status_kursi ():
+    """Mengubah kursi kosong menjadi tidak tersedia atau sebaliknya."""
+    kode_kursi =input ("Masukkan kode kursi (contoh: A1): ").strip ().upper ()
+    if len (kode_kursi )<2 :
+        print ("[ERROR] Format kode kursi salah.")
+        return 
+
+    label =kode_kursi [0 ]
+    if label not in label_baris :
+        print ("[ERROR] Baris kursi tidak ditemukan.")
+        return 
+
+    try :
+        indeks_kolom =int (kode_kursi [1 :])-1 
+    except ValueError :
+        print ("[ERROR] Nomor kursi harus berupa angka.")
+        return 
+
+    indeks_baris =label_baris .index (label )
+    if (
+    indeks_kolom <0 
+    or indeks_kolom >=len (denah_kursi [indeks_baris ])
+    ):
+        print ("[ERROR] Nomor kursi di luar jangkauan.")
+        return 
+
+    kursi_dipakai =any (
+    transaksi ["status"]=="Aktif"
+    and any (
+    posisi_kursi [0 ]==indeks_baris 
+    and posisi_kursi [1 ]==indeks_kolom 
+    for posisi_kursi in transaksi ["kursi"]
+    )
+    for transaksi in data_pesanan .values ()
+    )
+    if kursi_dipakai :
+        print (
+        "[ERROR] Status kursi tidak dapat diubah karena "
+        "sedang digunakan transaksi aktif."
+        )
+        return 
+
+    status_baru =input ("Status baru (O=kosong, X=tidak tersedia): ").strip ().upper ()
+    if status_baru not in ("O","X"):
+        print ("[ERROR] Status hanya boleh O atau X.")
+        return 
+
+    denah_kursi [indeks_baris ][indeks_kolom ]=status_baru 
+    print (f"[BERHASIL] Status kursi {kode_kursi} diubah menjadi {status_baru}.")
+
+def hapus_kursi_dari_baris ():
+    """Menghapus kursi terakhir pada baris jika tidak ada riwayat pemakaian."""
+    label =input ("Masukkan label baris (contoh: A): ").strip ().upper ()
+    if label not in label_baris :
+        print ("[ERROR] Baris kursi tidak ditemukan.")
+        return 
+
+    indeks_baris =label_baris .index (label )
+    if not denah_kursi [indeks_baris ]:
+        print ("[ERROR] Baris tersebut tidak memiliki kursi.")
+        return 
+    if denah_kursi [indeks_baris ][-1 ]!="O":
+        print ("[ERROR] Kursi terakhir harus kosong sebelum dihapus.")
+        return 
+
+    nomor_kursi =len (denah_kursi [indeks_baris ])
+    punya_riwayat =any (
+    any (
+    posisi_kursi [0 ]==indeks_baris 
+    and posisi_kursi [1 ]==nomor_kursi -1 
+    for posisi_kursi in transaksi ["kursi"]
+    )
+    for transaksi in data_pesanan .values ()
+    )
+    if punya_riwayat :
+        print (
+        "[ERROR] Kursi tersebut tercatat di riwayat transaksi "
+        "dan tidak dapat dihapus."
+        )
+        return 
+
+    denah_kursi [indeks_baris ].pop ()
+    print (f"[BERHASIL] Kursi {label}{nomor_kursi} berhasil dihapus.")
+
+def hapus_baris_kursi ():
+    """Menghapus baris terakhir agar indeks baris transaksi tetap valid."""
+    global label_baris ,kelas_baris 
+
+    if len (denah_kursi )<=1 :
+        print ("[ERROR] Denah harus memiliki setidaknya satu baris.")
+        return 
+
+    indeks_baris =len (denah_kursi )-1 
+    label =label_baris [indeks_baris ]
+    if any (status_kursi !="O"for status_kursi in denah_kursi [indeks_baris ]):
+        print ("[ERROR] Semua kursi pada baris terakhir harus kosong.")
+        return 
+
+    punya_riwayat =any (
+    any (
+    posisi_kursi [0 ]==indeks_baris 
+    for posisi_kursi in transaksi ["kursi"]
+    )
+    for transaksi in data_pesanan .values ()
+    )
+    if punya_riwayat :
+        print (
+        "[ERROR] Baris tersebut tercatat di riwayat transaksi "
+        "dan tidak dapat dihapus."
+        )
+        return 
+
+    denah_kursi .pop ()
+    label_baris =label_baris [:-1 ]
+    kelas_baris =kelas_baris [:-1 ]
+    print (f"[BERHASIL] Baris {label} berhasil dihapus.")
+
+def kelola_denah_kursi ():
+    """Menu untuk mengelola baris, kursi, dan ketersediaannya."""
+    while True :
+        print ("\n===========================================")
+        print ("       KELOLA DENAH KURSI")
+        print ("===========================================")
+        print ("1. Lihat denah kursi")
+        print ("2. Tambah baris kursi")
+        print ("3. Tambah kursi pada baris")
+        print ("4. Ubah status kursi")
+        print ("5. Hapus kursi terakhir pada baris")
+        print ("6. Hapus baris terakhir")
+        print ("7. Kembali ke menu utama")
+
+        try :
+            pilihan =int (input ("Pilih menu pengelolaan (1-7): "))
+        except ValueError :
+            print ("[ERROR] Pilihan harus berupa bilangan bulat.")
+            continue 
+
+        if pilihan ==1 :
+            tampilkan_denah_kursi ()
+        elif pilihan ==2 :
+            tambah_baris_kursi ()
+        elif pilihan ==3 :
+            tambah_kursi_pada_baris ()
+        elif pilihan ==4 :
+            ubah_status_kursi ()
+        elif pilihan ==5 :
+            hapus_kursi_dari_baris ()
+        elif pilihan ==6 :
+            hapus_baris_kursi ()
+        elif pilihan ==7 :
+            break 
+        else :
+            print ("[ERROR] Menu tidak tersedia. Pilih angka 1-7.")
+
+def tampilkan_katalog_fnb ():
+    """Menampilkan daftar makanan & minuman (Modul III & VII)"""
+    print ("\n===========================================")
+    print ("       KATALOG MAKANAN & MINUMAN (F&B)")
+    print ("===========================================")
+    print ("ID   | Nama Item           | Kategori | Harga     | Stok Sisa")
+    print ("-------------------------------------------")
+    for id_item ,data_item in katalog_fnb .items ():
+        print (
+        f"{id_item:<4} | {data_item['nama']:<19} | "
+        f"{data_item['kategori']:<8} | Rp{data_item['harga']:<7} | "
+        f"{data_item['stok']:<9}"
+        )
+    print ("-------------------------------------------")
+
+def buat_id_item_fnb (kategori_item ):
+    """Membuat ID item berdasarkan kategori tanpa memakai ulang ID lama."""
+    kategori_normal =kategori_item .casefold ()
+    if kategori_normal =="makanan":
+        awalan_id ="F"
+    elif kategori_normal =="minuman":
+        awalan_id ="M"
+    else :
+        awalan_id =next (
+        karakter .upper ()
+        for karakter in kategori_item 
+        if karakter .isalnum ()
+        )
+
+    id_yang_pernah_dipakai =set (katalog_fnb )
+    for transaksi in data_pesanan .values ():
+        for item_pesanan in transaksi ["pesanan_fnb"]:
+            id_yang_pernah_dipakai .add (item_pesanan ["id_item"])
+
+    nomor_id =1 
+    while True :
+        id_item =f"{awalan_id}{nomor_id:02d}"
+        if id_item not in id_yang_pernah_dipakai :
+            return id_item 
+        nomor_id +=1 
+
+def tambah_item_fnb ():
+    """Menambahkan item baru dengan ID yang dibuat otomatis."""
+    nama_item =input ("Masukkan nama item: ").strip ()
+    kategori_item =input ("Masukkan kategori item: ").strip ()
+    if not nama_item or not kategori_item :
+        print ("[ERROR] Nama dan kategori item tidak boleh kosong.")
+        return 
+
+    try :
+        harga_item =int (input ("Masukkan harga item: "))
+        stok_item =int (input ("Masukkan stok awal: "))
+    except ValueError :
+        print ("[ERROR] Harga dan stok harus berupa bilangan bulat.")
+        return 
+
+    if harga_item <=0 or stok_item <0 :
+        print ("[ERROR] Harga harus lebih dari 0 dan stok tidak boleh negatif.")
+        return 
+
+    id_item =buat_id_item_fnb (kategori_item )
+    katalog_fnb [id_item ]={
+    "nama":nama_item ,
+    "kategori":kategori_item ,
+    "harga":harga_item ,
+    "stok":stok_item ,
+    }
+    print (
+    f"[BERHASIL] Item {nama_item} berhasil ditambahkan "
+    f"dengan ID {id_item}."
+    )
+
+def ubah_item_fnb ():
+    """Mengubah data item yang sudah ada di katalog F&B."""
+    id_item =input ("Masukkan ID item yang akan diubah: ").strip ().upper ()
+    if id_item not in katalog_fnb :
+        print ("[ERROR] ID item tidak ditemukan.")
+        return 
+
+    data_item =katalog_fnb [id_item ]
+    nama_item =input (f"Nama [{data_item['nama']}]: ").strip ()
+    kategori_item =input (f"Kategori [{data_item['kategori']}]: ").strip ()
+    teks_harga =input (f"Harga [{data_item['harga']}]: ").strip ()
+    teks_stok =input (f"Stok [{data_item['stok']}]: ").strip ()
+
+    try :
+        harga_item =int (teks_harga )if teks_harga else data_item ["harga"]
+        stok_item =int (teks_stok )if teks_stok else data_item ["stok"]
+    except ValueError :
+        print ("[ERROR] Harga dan stok harus berupa bilangan bulat.")
+        return 
+
+    if harga_item <=0 or stok_item <0 :
+        print ("[ERROR] Harga harus lebih dari 0 dan stok tidak boleh negatif.")
+        return 
+
+    if nama_item :
+        data_item ["nama"]=nama_item 
+    if kategori_item :
+        data_item ["kategori"]=kategori_item 
+    data_item ["harga"]=harga_item 
+    data_item ["stok"]=stok_item 
+    print (f"[BERHASIL] Item {id_item} berhasil diperbarui.")
+
+def hapus_item_fnb ():
+    """Menghapus item katalog yang tidak dipakai transaksi aktif."""
+    id_item =input ("Masukkan ID item yang akan dihapus: ").strip ().upper ()
+    if id_item not in katalog_fnb :
+        print ("[ERROR] ID item tidak ditemukan.")
+        return 
+
+    masih_dipesan =any (
+    transaksi ["status"]=="Aktif"
+    and any (
+    item ["id_item"]==id_item 
+    for item in transaksi ["pesanan_fnb"]
+    )
+    for transaksi in data_pesanan .values ()
+    )
+    if masih_dipesan :
+        print (
+        "[ERROR] Item masih digunakan oleh transaksi aktif. "
+        "Batalkan transaksi terkait sebelum menghapus item."
+        )
+        return 
+
+    konfirmasi =input (
+    f"Hapus item {katalog_fnb[id_item]['nama']}? (y/n): "
+    ).strip ().lower ()
+    if konfirmasi !="y":
+        print ("[INFO] Penghapusan item dibatalkan.")
+        return 
+
+    del katalog_fnb [id_item ]
+    print (f"[BERHASIL] Item {id_item} berhasil dihapus.")
+
+def kelola_katalog_fnb ():
+    """Menu CRUD untuk mengelola katalog makanan dan minuman."""
+    while True :
+        print ("\n===========================================")
+        print ("       KELOLA KATALOG F&B")
+        print ("===========================================")
+        print ("1. Lihat katalog")
+        print ("2. Tambah item")
+        print ("3. Ubah item")
+        print ("4. Hapus item")
+        print ("5. Kembali ke menu utama")
+
+        try :
+            pilihan =int (input ("Pilih menu pengelolaan (1-5): "))
+        except ValueError :
+            print ("[ERROR] Pilihan harus berupa bilangan bulat.")
+            continue 
+
+        if pilihan ==1 :
+            tampilkan_katalog_fnb ()
+        elif pilihan ==2 :
+            tambah_item_fnb ()
+        elif pilihan ==3 :
+            ubah_item_fnb ()
+        elif pilihan ==4 :
+            hapus_item_fnb ()
+        elif pilihan ==5 :
+            break 
+        else :
+            print ("[ERROR] Menu tidak tersedia. Pilih angka 1-5.")
+
+
+
+
+def proses_pemesanan ():
+    """Modul I-VII: Alur Lengkap Transaksi Pemesanan Tiket"""
+    global urutan_transaksi 
+    print ("\n-------------------------------------------")
+    print ("         FORM PEMESANAN TIKET")
+    print ("-------------------------------------------")
+    try :
+        nama_pembeli =input ("Masukkan Nama Pembeli: ").strip ()
+        if nama_pembeli =="":
+            print ("[ERROR] Nama pembeli tidak boleh kosong!")
+            return 
+
+        tampilkan_event_dan_stok ()
+        daftar_id_kelas ="/".join (kelas_tiket )
+        id_kelas =input (
+        f"Masukkan ID Kelas Tiket ({daftar_id_kelas}): "
+        ).strip ().upper ()
+        if id_kelas not in kelas_tiket :
+            print ("[ERROR] ID Kelas tiket tidak valid!")
+            return 
+
+        data_kelas =kelas_tiket [id_kelas ]
+        terjual =hitung_terjual (id_kelas )
+        sisa_stok =data_kelas ["stok_total"]-terjual 
+        if data_kelas ["jenis"]=="duduk":
+            sisa_stok =min (sisa_stok ,hitung_kursi_tersedia (id_kelas ))
+
+        if sisa_stok <=0 :
+            print ("[ERROR] Stok tiket untuk kelas ini sudah habis!")
+            return 
+
+        jumlah_tiket =int (input (f"Masukkan Jumlah Tiket (Sisa stok: {sisa_stok}): "))
+        if jumlah_tiket <=0 or jumlah_tiket >sisa_stok :
+            print ("[ERROR] Jumlah tiket tidak valid atau melebihi sisa stok!")
+            return 
+
+
+        daftar_kursi_dipilih =[]
+        if data_kelas ["jenis"]=="duduk":
+            tampilkan_denah_kursi ()
+            print (f"Pilih {jumlah_tiket} kursi untuk kelas {data_kelas['nama']}:")
+            jumlah_kursi_terpilih =0 
+            while jumlah_kursi_terpilih <jumlah_tiket :
+                kode_kursi =input (
+                f"Masukkan Kode Kursi ke-{jumlah_kursi_terpilih + 1} "
+                "(contoh: A1, B3): "
+                ).strip ().upper ()
+                if len (kode_kursi )<2 :
+                    print ("[ERROR] Format kode kursi salah!")
+                    continue 
+
+                label_baris_kursi =kode_kursi [0 ]
+                try :
+                    indeks_kolom =int (kode_kursi [1 :])-1 
+                except ValueError :
+                    print ("[ERROR] Nomor kolom kursi harus angka!")
+                    continue 
+
+                if label_baris_kursi not in label_baris :
+                    print ("[ERROR] Baris kursi tidak ditemukan!")
+                    continue 
+
+                indeks_baris =label_baris .index (label_baris_kursi )
+                if (
+                indeks_kolom <0 
+                or indeks_kolom >=len (denah_kursi [indeks_baris ])
+                ):
+                    print ("[ERROR] Indeks kolom kursi di luar jangkauan!")
+                    continue 
+
+
+                if kelas_baris [indeks_baris ]!=id_kelas :
+                    nama_kelas_baris =kelas_tiket [
+                    kelas_baris [indeks_baris ]
+                    ]["nama"]
+                    print (
+                    f"[ERROR] Kursi {kode_kursi} berada di area "
+                    f"{nama_kelas_baris}, bukan {data_kelas['nama']}!"
+                    )
+                    continue 
+
+
+                if (
+                denah_kursi [indeks_baris ][indeks_kolom ]=="X"
+                or any (
+                kursi [2 ]==kode_kursi 
+                for kursi in daftar_kursi_dipilih 
+                )
+                ):
+                    print (
+                    f"[ERROR] Kursi {kode_kursi} sudah terisi "
+                    "atau sudah Anda pilih!"
+                    )
+                    continue 
+
+                daftar_kursi_dipilih .append (
+                (indeks_baris ,indeks_kolom ,kode_kursi )
+                )
+                jumlah_kursi_terpilih +=1 
+
+
+        pesanan_fnb =[]
+        if data_kelas ["fnb_tersedia"]:
+            tampilkan_katalog_fnb ()
+            tambah_fnb =input (
+            "Apakah ingin menambah F&B? (y/n): "
+            ).strip ().lower ()
+            if tambah_fnb =="y":
+                while True :
+                    id_item_fnb =input (
+                    "Masukkan ID F&B (atau tekan Enter untuk selesai): "
+                    ).strip ().upper ()
+                    if id_item_fnb =="":
+                        break 
+                    if id_item_fnb not in katalog_fnb :
+                        print ("[ERROR] ID F&B tidak ditemukan!")
+                        continue 
+
+                    data_item =katalog_fnb [id_item_fnb ]
+                    if data_item ["stok"]<=0 :
+                        print ("[ERROR] Stok F&B tersebut sedang habis!")
+                        continue 
+
+                    jumlah_item =int (
+                    input (
+                    f"Masukkan Jumlah {data_item['nama']} "
+                    f"(Stok: {data_item['stok']}): "
+                    )
+                    )
+                    if jumlah_item <=0 or jumlah_item >data_item ["stok"]:
+                        print ("[ERROR] Jumlah melebihi stok yang tersedia!")
+                        continue 
+
+                    pesanan_fnb .append (
+                    {
+                    "id_item":id_item_fnb ,
+                    "nama":data_item ["nama"],
+                    "jumlah":jumlah_item ,
+                    "harga":data_item ["harga"],
+                    }
+                    )
+                    print (
+                    f"[OK] {data_item['nama']} x{jumlah_item} "
+                    "berhasil ditambahkan."
+                    )
+        else :
+            print ("[INFO] F&B hanya tersedia untuk kelas VIP dan VVIP.")
+
+
+        subtotal_tiket =data_kelas ["harga"]*jumlah_tiket 
+        subtotal_fnb =0 
+        for pesanan_item in pesanan_fnb :
+            subtotal_fnb +=pesanan_item ["harga"]*pesanan_item ["jumlah"]
+
+
+        kode_promo =input (
+        "\nMasukkan Kode Promo (Enter jika tidak ada): "
+        ).strip ().upper ()
+        potongan =0.0 
+        if kode_promo !="":
+            himpunan_promo_input ={kode_promo }
+            if len (himpunan_promo_input .intersection (promo_aktif ))>0 :
+                if kode_promo in promo_terpakai :
+                    print ("[WARN] Kode promo sudah pernah digunakan!")
+                else :
+                    persentase_diskon =(
+                    10 if kode_promo =="ALPRO10"else 20 
+                    )
+                    potongan =hitung_diskon (
+                    subtotal_tiket ,persentase_diskon 
+                    )
+                    promo_terpakai .add (kode_promo )
+                    print (
+                    f"[SUCCESS] Promo '{kode_promo}' berhasil! "
+                    f"Potongan: Rp{potongan:.0f}"
+                    )
+            else :
+                print ("[WARN] Kode promo tidak valid.")
+
+        harga_tiket_setelah_diskon =subtotal_tiket -potongan 
+        pajak =hitung_pajak (
+        harga_tiket_setelah_diskon +subtotal_fnb 
+        )
+        total_akhir =harga_tiket_setelah_diskon +subtotal_fnb +pajak 
+
+
+        print ("\n===========================================")
+        print ("          RINGKASAN PESANAN")
+        print ("===========================================")
+        print ("Pembeli        :",nama_pembeli )
+        print ("Kelas Tiket    :",data_kelas ["nama"],f"x{jumlah_tiket}")
+        if data_kelas ["jenis"]=="duduk":
+            teks_kursi =", ".join (
+            kursi [2 ]for kursi in daftar_kursi_dipilih 
+            )
+            print ("Kursi          :",teks_kursi )
+        if pesanan_fnb :
+            daftar_item_fnb =", ".join (
+            f"{data_item['nama']} (x{data_item['jumlah']})"
+            for data_item in pesanan_fnb 
+            )
+            print ("F&B            :",daftar_item_fnb )
+        print (f"Subtotal Tiket : Rp{subtotal_tiket}")
+        print (f"Subtotal F&B   : Rp{subtotal_fnb}")
+        print (f"Diskon Promo   : -Rp{potongan:.0f}")
+        print (f"Pajak (10%)    : Rp{pajak:.0f}")
+        print (f"TOTAL BAYAR    : Rp{total_akhir:.0f}")
+        print ("===========================================")
+
+        konfirmasi =input ("Simpan dan Konfirmasi Pesanan? (y/n): ").strip ().lower ()
+        if konfirmasi !="y":
+            print ("[CANCEL] Pesanan dibatalkan sebelum disimpan.")
+            return 
+
+
+
+        for indeks_baris ,indeks_kolom ,_ in daftar_kursi_dipilih :
+            denah_kursi [indeks_baris ][indeks_kolom ]="X"
+
+
+        for pesanan_item in pesanan_fnb :
+            katalog_fnb [pesanan_item ["id_item"]]["stok"]-=pesanan_item [
+            "jumlah"
+            ]
+
+
+        urutan_transaksi +=1 
+        id_transaksi ="TRX"+str (urutan_transaksi )
+        data_pesanan [id_transaksi ]={
+        "pembeli":nama_pembeli ,
+        "id_kelas":id_kelas ,
+        "jumlah_tiket":jumlah_tiket ,
+        "kursi":daftar_kursi_dipilih ,
+        "pesanan_fnb":pesanan_fnb ,
+        "total_bayar":total_akhir ,
+        "status":"Aktif"
+        }
+
+        print (
+        "\n[BERHASIL] Transaksi Berhasil disimpan dengan ID: "
+        f"{id_transaksi}\n"
+        )
+
+    except ValueError :
+        print ("[ERROR] Input harus berupa bilangan bulat/angka yang sesuai!")
+    except KeyError as kesalahan_kunci :
+        print ("[ERROR] Kesalahan data/kunci:",kesalahan_kunci )
+    except IndexError :
+        print ("[ERROR] Indeks denah kursi di luar batas jangkauan!")
+
+def cari_dan_batal_transaksi ():
+    """Fitur Pencarian & Pembatalan Pesanan (Modul II, VI, VII)"""
+    print ("\n-------------------------------------------")
+    print ("      PENCARIAN & PEMBATALAN TRANSAKSI")
+    print ("-------------------------------------------")
+    try :
+        id_transaksi =input (
+        "Masukkan Nomor TRX (contoh TRX1001): "
+        ).strip ().upper ()
+
+        transaksi =data_pesanan [id_transaksi ]
+
+        print ("\n--- Detail Transaksi ---")
+        print ("ID Transaksi   :",id_transaksi )
+        print ("Nama Pembeli   :",transaksi ["pembeli"])
+        print (
+        "Kelas Tiket    :",
+        kelas_tiket [transaksi ["id_kelas"]]["nama"],
+        f"x{transaksi['jumlah_tiket']}",
+        )
+        print ("Status         :",transaksi ["status"])
+        print ("Total Biaya    :",f"Rp{transaksi['total_bayar']:.0f}")
+
+        if transaksi ["status"]=="Dibatalkan":
+            print ("[INFO] Pesanan ini sudah pernah dibatalkan sebelumnya.")
+            return 
+
+        pilihan =input (
+        "\nApakah ingin membatalkan pesanan ini? (y/n): "
+        ).strip ().lower ()
+        if pilihan =="y":
+
+            for indeks_baris ,indeks_kolom ,_ in transaksi ["kursi"]:
+                denah_kursi [indeks_baris ][indeks_kolom ]="O"
+
+
+            for pesanan_item in transaksi ["pesanan_fnb"]:
+                katalog_fnb [pesanan_item ["id_item"]]["stok"]+=(
+                pesanan_item ["jumlah"]
+                )
+
+
+            transaksi ["status"]="Dibatalkan"
+            print (
+            f"[BERHASIL] Pesanan {id_transaksi} berhasil dibatalkan. "
+            "Stok dan kursi telah dikembalikan."
+            )
+
+    except KeyError :
+        print ("[ERROR] Nomor TRX tidak ditemukan dalam database!")
+
+def tampilkan_statistik_ringkasan ():
+    """Statistik Ringkasan Penjualan menggunakan Rekursi (Modul V & VII)"""
+    print ("\n===========================================")
+    print ("       RINGKASAN EVENT & STATISTIK")
+    print ("===========================================")
+    jumlah_transaksi =len (data_pesanan )
+    print ("Total Riwayat Transaksi :",jumlah_transaksi )
+
+    if jumlah_transaksi ==0 :
+        print ("Belum ada transaksi aktif.")
+        return 
+
+
+    daftar_id_transaksi =tuple (data_pesanan .keys ())
+
+
+    total_pendapatan =hitung_total_pendapatan_rekursif (
+    daftar_id_transaksi 
+    )
+    print (f"Total Pendapatan (Aktif): Rp{total_pendapatan:.0f}")
+
+    print ("\nRiwayat Semua Transaksi:")
+    for id_transaksi ,transaksi in data_pesanan .items ():
+        print (
+        f"- {id_transaksi} | Pembeli: {transaksi['pembeli']:<12} | "
+        f"Total: Rp{transaksi['total_bayar']:<8.0f} | "
+        f"Status: {transaksi['status']}"
+        )
+    print ("-------------------------------------------")
+
+def jalankan_program():
+    while True:
+        print("\n===========================================")
+        print("      ADMIN EVENTTIX  ")
+        print("===========================================")
+        print("1. Lihat Info Event & Stok Tiket")
+        print("2. Lihat Denah Tempat Duduk (Grid 2D)")
+        print("3. Lihat Katalog F&B")
+        print("4. Pemesanan Tiket Baru")
+        print("5. Cari / Batalkan Pesanan (TRX)")
+        print("6. Lihat Ringkasan & Statistik Event")
+        print("7. Kelola Katalog F&B")
+        print("8. Ubah Stok Tiket")
+        print("9. Kelola Denah Tempat Duduk")
+        print("10. Keluar Program")
+
+        try:
+            pilihan_menu = int(input("Pilih Menu (1-10): "))
+            if pilihan_menu == 1:
+                tampilkan_event_dan_stok()
+            elif pilihan_menu == 2:
+                tampilkan_denah_kursi()
+            elif pilihan_menu == 3:
+                tampilkan_katalog_fnb()
+            elif pilihan_menu == 4:
+                proses_pemesanan()
+            elif pilihan_menu == 5:
+                cari_dan_batal_transaksi()
+            elif pilihan_menu == 6:
+                tampilkan_statistik_ringkasan()
+            elif pilihan_menu == 7:
+                kelola_katalog_fnb()
+            elif pilihan_menu == 8:
+                ubah_stok_tiket()
+            elif pilihan_menu == 9:
+                kelola_denah_kursi()
+            elif pilihan_menu == 10:
+                print(
+                    "\nTerima kasih telah menggunakan "
+                    "EventTix Admin CLI. Sampai jumpa!"
+                )
+                break
+            else:
+                print("[ERROR] Menu tidak tersedia! Pilih angka 1-10.")
+        except ValueError:
+            print("[ERROR] Input harus berupa bilangan bulat angka!")
+
+if __name__ == "__main__":
+    jalankan_program()

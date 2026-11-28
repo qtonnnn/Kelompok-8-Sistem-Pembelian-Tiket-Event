@@ -1,2 +1,4 @@
 # Kelompok-8-Sistem-Pembelian-Tiket-Event
-anggota:
+anggota:<br>
+-Muhammad fatoni <br>
+-Deta tri kurniawan
