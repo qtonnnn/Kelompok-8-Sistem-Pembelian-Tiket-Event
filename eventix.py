@@ -151,7 +151,11 @@ def kelola_info_event ():
 
 def ubah_stok_tiket ():
     """Mengubah stok total kelas yang sudah tersedia."""
-    id_kelas =input ("Masukkan ID kelas yang stoknya akan diubah: ").strip ().upper ()
+    tampilkan_event_dan_stok ()
+    daftar_id_kelas ="/".join (kelas_tiket )
+    id_kelas =input (
+    f"Masukkan ID kelas yang stoknya akan diubah ({daftar_id_kelas}): "
+    ).strip ().upper ()
     if id_kelas not in kelas_tiket :
         print ("[ERROR] ID kelas tidak ditemukan.")
         return 
@@ -218,7 +222,21 @@ def tambah_baris_kursi ():
         print ("[ERROR] Denah hanya mendukung label baris A sampai Z.")
         return 
 
-    id_kelas =input ("Masukkan ID kelas untuk baris baru: ").strip ().upper ()
+    kelas_duduk =[
+    id_k for id_k ,data_k in kelas_tiket .items ()if data_k ["jenis"]=="duduk"
+    ]
+    if not kelas_duduk :
+        print ("[ERROR] Tidak ada kelas tiket bertipe duduk.")
+        return 
+
+    print (
+    "Kelas duduk tersedia:",
+    ", ".join (f"{id_k} ({kelas_tiket[id_k]['nama']})"for id_k in kelas_duduk ),
+    )
+    daftar_kelas_duduk ="/".join (kelas_duduk )
+    id_kelas =input (
+    f"Masukkan ID kelas untuk baris baru ({daftar_kelas_duduk}): "
+    ).strip ().upper ()
     if id_kelas not in kelas_tiket :
         print ("[ERROR] ID kelas tidak ditemukan.")
         return 
@@ -247,7 +265,11 @@ def tambah_baris_kursi ():
 
 def tambah_kursi_pada_baris ():
     """Menambahkan satu kursi kosong di akhir baris yang dipilih."""
-    label =input ("Masukkan label baris (contoh: A): ").strip ().upper ()
+    tampilkan_denah_kursi ()
+    daftar_baris ="/".join (label_baris )
+    label =input (
+    f"Masukkan label baris ({daftar_baris}): "
+    ).strip ().upper ()
     if label not in label_baris :
         print ("[ERROR] Baris kursi tidak ditemukan.")
         return 
@@ -260,6 +282,7 @@ def tambah_kursi_pada_baris ():
 
 def ubah_status_kursi ():
     """Mengubah kursi kosong menjadi tidak tersedia atau sebaliknya."""
+    tampilkan_denah_kursi ()
     kode_kursi =input ("Masukkan kode kursi (contoh: A1): ").strip ().upper ()
     if len (kode_kursi )<2 :
         print ("[ERROR] Format kode kursi salah.")
@@ -311,7 +334,11 @@ def ubah_status_kursi ():
 
 def hapus_kursi_dari_baris ():
     """Menghapus kursi terakhir pada baris jika tidak ada riwayat pemakaian."""
-    label =input ("Masukkan label baris (contoh: A): ").strip ().upper ()
+    tampilkan_denah_kursi ()
+    daftar_baris ="/".join (label_baris )
+    label =input (
+    f"Masukkan label baris ({daftar_baris}): "
+    ).strip ().upper ()
     if label not in label_baris :
         print ("[ERROR] Baris kursi tidak ditemukan.")
         return 
@@ -490,6 +517,10 @@ def tambah_item_fnb ():
 
 def ubah_item_fnb ():
     """Mengubah data item yang sudah ada di katalog F&B."""
+    if not katalog_fnb :
+        print ("[INFO] Katalog F&B masih kosong.")
+        return 
+    tampilkan_katalog_fnb ()
     id_item =input ("Masukkan ID item yang akan diubah: ").strip ().upper ()
     if id_item not in katalog_fnb :
         print ("[ERROR] ID item tidak ditemukan.")
@@ -522,6 +553,10 @@ def ubah_item_fnb ():
 
 def hapus_item_fnb ():
     """Menghapus item katalog yang tidak dipakai transaksi aktif."""
+    if not katalog_fnb :
+        print ("[INFO] Katalog F&B masih kosong.")
+        return 
+    tampilkan_katalog_fnb ()
     id_item =input ("Masukkan ID item yang akan dihapus: ").strip ().upper ()
     if id_item not in katalog_fnb :
         print ("[ERROR] ID item tidak ditemukan.")
@@ -812,9 +847,19 @@ def cari_dan_batal_transaksi ():
     print ("\n-------------------------------------------")
     print ("      PENCARIAN & PEMBATALAN TRANSAKSI")
     print ("-------------------------------------------")
+    if not data_pesanan :
+        print ("[INFO] Belum ada transaksi tersimpan.")
+        return 
+
+    print ("Daftar Transaksi:")
+    for id_trx ,trx in data_pesanan .items ():
+        print (
+        f"- {id_trx} | Pembeli: {trx['pembeli']:<12} | Status: {trx['status']}"
+        )
+
     try :
         id_transaksi =input (
-        "Masukkan Nomor TRX (contoh TRX1001): "
+        "\nMasukkan Nomor TRX (contoh TRX1001): "
         ).strip ().upper ()
 
         transaksi =data_pesanan [id_transaksi ]
