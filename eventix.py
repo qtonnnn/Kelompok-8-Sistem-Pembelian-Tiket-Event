@@ -54,8 +54,6 @@ katalog_fnb ={
 
 
 data_pesanan ={}
-promo_aktif ={"ALPRO10","HEMAT20"}
-promo_terpakai =set ()
 
 
 urutan_transaksi =1000 
@@ -64,7 +62,6 @@ urutan_transaksi =1000
 
 
 
-hitung_diskon =lambda subtotal ,persentase :subtotal *(persentase /100.0 )
 hitung_pajak =lambda total_bersih :total_bersih *0.10 
 
 def hitung_terjual (id_kelas ):
@@ -727,36 +724,8 @@ def proses_pemesanan ():
         for pesanan_item in pesanan_fnb :
             subtotal_fnb +=pesanan_item ["harga"]*pesanan_item ["jumlah"]
 
-
-        kode_promo =input (
-        "\nMasukkan Kode Promo (Enter jika tidak ada): "
-        ).strip ().upper ()
-        potongan =0.0 
-        if kode_promo !="":
-            himpunan_promo_input ={kode_promo }
-            if len (himpunan_promo_input .intersection (promo_aktif ))>0 :
-                if kode_promo in promo_terpakai :
-                    print ("[WARN] Kode promo sudah pernah digunakan!")
-                else :
-                    persentase_diskon =(
-                    10 if kode_promo =="ALPRO10"else 20 
-                    )
-                    potongan =hitung_diskon (
-                    subtotal_tiket ,persentase_diskon 
-                    )
-                    promo_terpakai .add (kode_promo )
-                    print (
-                    f"[SUCCESS] Promo '{kode_promo}' berhasil! "
-                    f"Potongan: Rp{potongan:.0f}"
-                    )
-            else :
-                print ("[WARN] Kode promo tidak valid.")
-
-        harga_tiket_setelah_diskon =subtotal_tiket -potongan 
-        pajak =hitung_pajak (
-        harga_tiket_setelah_diskon +subtotal_fnb 
-        )
-        total_akhir =harga_tiket_setelah_diskon +subtotal_fnb +pajak 
+        pajak =hitung_pajak (subtotal_tiket +subtotal_fnb )
+        total_akhir =subtotal_tiket +subtotal_fnb +pajak 
 
 
         print ("\n===========================================")
@@ -777,7 +746,6 @@ def proses_pemesanan ():
             print ("F&B            :",daftar_item_fnb )
         print (f"Subtotal Tiket : Rp{subtotal_tiket}")
         print (f"Subtotal F&B   : Rp{subtotal_fnb}")
-        print (f"Diskon Promo   : -Rp{potongan:.0f}")
         print (f"Pajak (10%)    : Rp{pajak:.0f}")
         print (f"TOTAL BAYAR    : Rp{total_akhir:.0f}")
         print ("===========================================")
