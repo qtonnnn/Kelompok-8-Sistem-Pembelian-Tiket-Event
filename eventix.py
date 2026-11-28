@@ -756,32 +756,42 @@ def proses_pemesanan ():
                         continue 
 
                     data_item =katalog_fnb [id_item_fnb ]
-                    if data_item ["stok"]<=0 :
-                        print ("[ERROR] Stok F&B tersebut sedang habis!")
+                    item_terpesan =next (
+                    (item for item in pesanan_fnb if item ["id_item"]==id_item_fnb ),
+                    None ,
+                    )
+                    sisa_stok_fnb =data_item ["stok"]-(
+                    item_terpesan ["jumlah"]if item_terpesan else 0 
+                    )
+                    if sisa_stok_fnb <=0 :
+                        print ("[ERROR] Stok F&B tersebut sedang habis atau seluruhnya sudah dipilih!")
                         continue 
 
                     try :
                         jumlah_item =int (
                         input (
                         f"Masukkan Jumlah {data_item['nama']} "
-                        f"(Stok: {data_item['stok']}): "
+                        f"(Stok: {sisa_stok_fnb}): "
                         )
                         )
                     except ValueError :
                         print ("[ERROR] Jumlah item F&B harus berupa bilangan bulat!")
                         continue 
-                    if jumlah_item <=0 or jumlah_item >data_item ["stok"]:
-                        print ("[ERROR] Jumlah melebihi stok yang tersedia!")
+                    if jumlah_item <=0 or jumlah_item >sisa_stok_fnb :
+                        print ("[ERROR] Jumlah tidak valid atau melebihi stok yang tersedia!")
                         continue 
 
-                    pesanan_fnb .append (
-                    {
-                    "id_item":id_item_fnb ,
-                    "nama":data_item ["nama"],
-                    "jumlah":jumlah_item ,
-                    "harga":data_item ["harga"],
-                    }
-                    )
+                    if item_terpesan :
+                        item_terpesan ["jumlah"]+=jumlah_item 
+                    else :
+                        pesanan_fnb .append (
+                        {
+                        "id_item":id_item_fnb ,
+                        "nama":data_item ["nama"],
+                        "jumlah":jumlah_item ,
+                        "harga":data_item ["harga"],
+                        }
+                        )
                     print (
                     f"[OK] {data_item['nama']} x{jumlah_item} "
                     "berhasil ditambahkan."
