@@ -744,12 +744,16 @@ def proses_pemesanan ():
                         print ("[ERROR] Stok F&B tersebut sedang habis!")
                         continue 
 
-                    jumlah_item =int (
-                    input (
-                    f"Masukkan Jumlah {data_item['nama']} "
-                    f"(Stok: {data_item['stok']}): "
-                    )
-                    )
+                    try :
+                        jumlah_item =int (
+                        input (
+                        f"Masukkan Jumlah {data_item['nama']} "
+                        f"(Stok: {data_item['stok']}): "
+                        )
+                        )
+                    except ValueError :
+                        print ("[ERROR] Jumlah item F&B harus berupa bilangan bulat!")
+                        continue 
                     if jumlah_item <=0 or jumlah_item >data_item ["stok"]:
                         print ("[ERROR] Jumlah melebihi stok yang tersedia!")
                         continue 
