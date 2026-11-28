@@ -273,10 +273,15 @@ def tambah_baris_kursi ():
         print ("[ERROR] Jumlah kursi harus lebih dari 0.")
         return 
 
-    label_baru =chr (ord ("A")+len (denah_kursi ))
+    huruf_baris ="ABCDEFGHIJKLMNOPQRSTUVWXYZ"
+    if len (denah_kursi )>=len (huruf_baris ):
+        print ("[ERROR] Jumlah baris kursi sudah mencapai batas maksimal (A-Z).")
+        return 
+
+    label_baru =huruf_baris [len (denah_kursi )]
     denah_kursi .append (["O"]*jumlah_kursi )
-    label_baris =(*label_baris ,label_baru )
-    kelas_baris =(*kelas_baris ,id_kelas )
+    label_baris =label_baris +(label_baru ,)
+    kelas_baris =kelas_baris +(id_kelas ,)
     print (
     f"[BERHASIL] Baris {label_baru} untuk kelas "
     f"{id_kelas} dengan {jumlah_kursi} kursi ditambahkan."
@@ -327,15 +332,18 @@ def ubah_status_kursi ():
         print ("[ERROR] Nomor kursi di luar jangkauan.")
         return 
 
-    kursi_dipakai =any (
-    transaksi ["status"]=="Aktif"
-    and any (
-    posisi_kursi [0 ]==indeks_baris 
-    and posisi_kursi [1 ]==indeks_kolom 
-    for posisi_kursi in transaksi ["kursi"]
-    )
-    for transaksi in data_pesanan .values ()
-    )
+    kursi_dipakai =False 
+    for transaksi in data_pesanan .values ():
+        if transaksi ["status"]=="Aktif":
+            for posisi_kursi in transaksi ["kursi"]:
+                if (
+                posisi_kursi [0 ]==indeks_baris 
+                and posisi_kursi [1 ]==indeks_kolom 
+                ):
+                    kursi_dipakai =True 
+                    break 
+        if kursi_dipakai :
+            break 
     if kursi_dipakai :
         print (
         "[ERROR] Status kursi tidak dapat diubah karena "
@@ -372,14 +380,17 @@ def hapus_kursi_dari_baris ():
         return 
 
     nomor_kursi =len (denah_kursi [indeks_baris ])
-    punya_riwayat =any (
-    any (
-    posisi_kursi [0 ]==indeks_baris 
-    and posisi_kursi [1 ]==nomor_kursi -1 
-    for posisi_kursi in transaksi ["kursi"]
-    )
-    for transaksi in data_pesanan .values ()
-    )
+    punya_riwayat =False 
+    for transaksi in data_pesanan .values ():
+        for posisi_kursi in transaksi ["kursi"]:
+            if (
+            posisi_kursi [0 ]==indeks_baris 
+            and posisi_kursi [1 ]==nomor_kursi -1 
+            ):
+                punya_riwayat =True 
+                break 
+        if punya_riwayat :
+            break 
     if punya_riwayat :
         print (
         "[ERROR] Kursi tersebut tercatat di riwayat transaksi "
@@ -401,17 +412,23 @@ def hapus_baris_kursi ():
 
     indeks_baris =len (denah_kursi )-1 
     label =label_baris [indeks_baris ]
-    if any (status_kursi !="O"for status_kursi in denah_kursi [indeks_baris ]):
+    ada_kursi_terisi =False 
+    for status_kursi in denah_kursi [indeks_baris ]:
+        if status_kursi !="O":
+            ada_kursi_terisi =True 
+            break 
+    if ada_kursi_terisi :
         print ("[ERROR] Semua kursi pada baris terakhir harus kosong.")
         return 
 
-    punya_riwayat =any (
-    any (
-    posisi_kursi [0 ]==indeks_baris 
-    for posisi_kursi in transaksi ["kursi"]
-    )
-    for transaksi in data_pesanan .values ()
-    )
+    punya_riwayat =False 
+    for transaksi in data_pesanan .values ():
+        for posisi_kursi in transaksi ["kursi"]:
+            if posisi_kursi [0 ]==indeks_baris :
+                punya_riwayat =True 
+                break 
+        if punya_riwayat :
+            break 
     if punya_riwayat :
         print (
         "[ERROR] Baris tersebut tercatat di riwayat transaksi "
@@ -486,14 +503,11 @@ def buat_id_item_fnb (kategori_item ):
     elif kategori_normal =="minuman":
         awalan_id ="M"
     else :
-        awalan_id =next (
-        (
-        karakter .upper ()
-        for karakter in kategori_item 
-        if karakter .isalnum ()
-        ),
-        "X",
-        )
+        awalan_id ="X"
+        for karakter in kategori_item :
+            if karakter .isalnum ():
+                awalan_id =karakter .upper ()
+                break 
 
     id_yang_pernah_dipakai =set (katalog_fnb )
     for transaksi in data_pesanan .values ():
@@ -514,7 +528,12 @@ def tambah_item_fnb ():
     if not nama_item or not kategori_item :
         print ("[ERROR] Nama dan kategori item tidak boleh kosong.")
         return 
-    if not any (karakter .isalnum ()for karakter in kategori_item ):
+    ada_huruf_atau_angka =False 
+    for karakter in kategori_item :
+        if karakter .isalnum ():
+            ada_huruf_atau_angka =True 
+            break 
+    if not ada_huruf_atau_angka :
         print ("[ERROR] Kategori item harus mengandung huruf atau angka.")
         return 
 
@@ -588,14 +607,15 @@ def hapus_item_fnb ():
         print ("[ERROR] ID item tidak ditemukan.")
         return 
 
-    masih_dipesan =any (
-    transaksi ["status"]=="Aktif"
-    and any (
-    item ["id_item"]==id_item 
-    for item in transaksi ["pesanan_fnb"]
-    )
-    for transaksi in data_pesanan .values ()
-    )
+    masih_dipesan =False 
+    for transaksi in data_pesanan .values ():
+        if transaksi ["status"]=="Aktif":
+            for item in transaksi ["pesanan_fnb"]:
+                if item ["id_item"]==id_item :
+                    masih_dipesan =True 
+                    break 
+        if masih_dipesan :
+            break 
     if masih_dipesan :
         print (
         "[ERROR] Item masih digunakan oleh transaksi aktif. "
@@ -728,12 +748,14 @@ def proses_pemesanan ():
                     continue 
 
 
+                sudah_dipilih =False 
+                for kursi in daftar_kursi_dipilih :
+                    if kursi [2 ]==kode_kursi :
+                        sudah_dipilih =True 
+                        break 
                 if (
                 denah_kursi [indeks_baris ][indeks_kolom ]=="X"
-                or any (
-                kursi [2 ]==kode_kursi 
-                for kursi in daftar_kursi_dipilih 
-                )
+                or sudah_dipilih 
                 ):
                     print (
                     f"[ERROR] Kursi {kode_kursi} sudah terisi "
@@ -762,10 +784,11 @@ def proses_pemesanan ():
                         continue 
 
                     data_item =katalog_fnb [id_item_fnb ]
-                    item_terpesan =next (
-                    (item for item in pesanan_fnb if item ["id_item"]==id_item_fnb ),
-                    None ,
-                    )
+                    item_terpesan =None 
+                    for item in pesanan_fnb :
+                        if item ["id_item"]==id_item_fnb :
+                            item_terpesan =item 
+                            break 
                     sisa_stok_fnb =data_item ["stok"]-(
                     item_terpesan ["jumlah"]if item_terpesan else 0 
                     )
