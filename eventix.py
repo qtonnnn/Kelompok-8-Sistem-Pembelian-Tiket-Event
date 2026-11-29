@@ -1,3 +1,23 @@
+from datetime import datetime
+
+BULAN_INDONESIA = {
+    "januari": 1,
+    "februari": 2,
+    "maret": 3,
+    "april": 4,
+    "mei": 5,
+    "juni": 6,
+    "juli": 7,
+    "agustus": 8,
+    "september": 9,
+    "oktober": 10,
+    "november": 11,
+    "desember": 12,
+}
+NAMA_BULAN_INDONESIA = {
+    nomor: nama.capitalize() for nama, nomor in BULAN_INDONESIA.items()
+}
+
 info_event = {
     "nama": "Konser Musik josjiss 2026",
     "tanggal": "20 Desember 2026",
@@ -128,6 +148,54 @@ def tampilkan_event_dan_stok():
     print("-------------------------------------------")
 
 
+def parse_tanggal_event(teks_tanggal):
+    """Mengurai string tanggal event (DD Bulan YYYY, DD-MM-YYYY, atau DD/MM/YYYY)."""
+    for format_tanggal in ("%d-%m-%Y", "%d/%m/%Y"):
+        try:
+            return datetime.strptime(teks_tanggal, format_tanggal)
+        except ValueError:
+            pass
+
+    bagian = teks_tanggal.split()
+    if len(bagian) != 3:
+        return None
+
+    hari_teks, bulan_teks, tahun_teks = bagian
+    bulan_angka = BULAN_INDONESIA.get(bulan_teks.lower())
+    if (
+        bulan_angka is None
+        or not hari_teks.isdigit()
+        or not tahun_teks.isdigit()
+        or len(tahun_teks) != 4
+    ):
+        return None
+
+    try:
+        return datetime(int(tahun_teks), bulan_angka, int(hari_teks))
+    except ValueError:
+        return None
+
+
+def validasi_tanggal_event(teks_tanggal):
+    """Memvalidasi tanggal event dan mengembalikan (hasil_format, pesan_error)."""
+    tanggal_obj = parse_tanggal_event(teks_tanggal)
+    if tanggal_obj is None:
+        return None, (
+            "Format tanggal tidak valid! Gunakan 'DD Bulan YYYY' "
+            "(contoh: 20 Desember 2026), 'DD-MM-YYYY', atau 'DD/MM/YYYY'."
+        )
+
+    if tanggal_obj.date() < datetime.now().date():
+        return None, "Tanggal event tidak boleh di masa lampau!"
+
+    hasil = (
+        f"{tanggal_obj.day} "
+        f"{NAMA_BULAN_INDONESIA[tanggal_obj.month]} "
+        f"{tanggal_obj.year}"
+    )
+    return hasil, None
+
+
 def kelola_info_event():
     print("\n===========================================")
     print("          KELOLA INFORMASI EVENT")
@@ -135,10 +203,23 @@ def kelola_info_event():
     print("Tekan Enter jika tidak ingin mengubah data.\n")
 
     nama_baru = input(f"Nama Event [{info_event['nama']}]: ").strip()
-    tanggal_baru = input(f"Tanggal    [{info_event['tanggal']}]: ").strip()
+    while True:
+        tanggal_baru = input(f"Tanggal    [{info_event['tanggal']}]: ").strip()
+        if not tanggal_baru:
+            break
+        tanggal_tervalidasi, pesan_error = validasi_tanggal_event(tanggal_baru)
+        if tanggal_tervalidasi is not None:
+            tanggal_baru = tanggal_tervalidasi
+            break
+        print(pesan_error)
     lokasi_baru = input(f"Lokasi     [{info_event['lokasi']}]: ").strip()
 
-    if not nama_baru and not tanggal_baru and not lokasi_baru:
+    ada_perubahan = (
+        (nama_baru and nama_baru != info_event["nama"])
+        or (tanggal_baru and tanggal_baru != info_event["tanggal"])
+        or (lokasi_baru and lokasi_baru != info_event["lokasi"])
+    )
+    if not ada_perubahan:
         print("[INFO] Tidak ada perubahan pada informasi event.")
         return
 
