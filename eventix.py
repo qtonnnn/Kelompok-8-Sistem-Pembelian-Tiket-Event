@@ -82,7 +82,8 @@ data_pesanan = {}
 urutan_transaksi = 1000
 
 
-hitung_pajak = lambda total_bersih: total_bersih * 0.10
+def hitung_pajak(total_bersih):
+    return total_bersih * 0.10
 
 
 def hitung_terjual(id_kelas):
@@ -149,7 +150,6 @@ def tampilkan_event_dan_stok():
 
 
 def parse_tanggal_event(teks_tanggal):
-    """Mengurai string tanggal event dan mengembalikan (datetime, jenis_error)."""
     if "-" in teks_tanggal and " " not in teks_tanggal:
         bagian = teks_tanggal.split("-")
         bulan_berupa_angka = True
@@ -189,7 +189,6 @@ def parse_tanggal_event(teks_tanggal):
 
 
 def validasi_tanggal_event(teks_tanggal):
-    """Memvalidasi tanggal event dan mengembalikan (hasil_format, pesan_error)."""
     tanggal_obj, jenis_error = parse_tanggal_event(teks_tanggal)
     if jenis_error == "format":
         return None, (
