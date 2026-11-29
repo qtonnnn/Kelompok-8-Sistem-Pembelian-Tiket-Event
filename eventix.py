@@ -1076,4 +1076,7 @@ def jalankan_program():
 
 
 if __name__ == "__main__":
-    jalankan_program()
+    try:
+        jalankan_program()
+    except (KeyboardInterrupt, EOFError):
+        print("\n\nProgram dihentikan oleh pengguna. Sampai jumpa!")
