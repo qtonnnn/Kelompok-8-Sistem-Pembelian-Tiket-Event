@@ -203,6 +203,7 @@ def kelola_info_event():
     print("Tekan Enter jika tidak ingin mengubah data.\n")
 
     nama_baru = input(f"Nama Event [{info_event['nama']}]: ").strip()
+    print("Format tanggal: DD Bulan YYYY, DD-MM-YYYY, atau DD/MM/YYYY.")
     while True:
         tanggal_baru = input(f"Tanggal    [{info_event['tanggal']}]: ").strip()
         if not tanggal_baru:
@@ -212,7 +213,16 @@ def kelola_info_event():
             tanggal_baru = tanggal_tervalidasi
             break
         print(pesan_error)
-    lokasi_baru = input(f"Lokasi     [{info_event['lokasi']}]: ").strip()
+    while True:
+        lokasi_baru = input(f"Lokasi     [{info_event['lokasi']}]: ").strip()
+        if not lokasi_baru:
+            break
+        if any(karakter.isalpha() for karakter in lokasi_baru):
+            break
+        print(
+            "Lokasi tidak valid! Masukkan nama lokasi yang mengandung huruf "
+            "(bukan angka atau simbol saja)."
+        )
 
     ada_perubahan = (
         (nama_baru and nama_baru != info_event["nama"])
