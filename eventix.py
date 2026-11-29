@@ -149,40 +149,57 @@ def tampilkan_event_dan_stok():
 
 
 def parse_tanggal_event(teks_tanggal):
-    """Mengurai string tanggal event (DD Bulan YYYY, DD-MM-YYYY, atau DD/MM/YYYY)."""
-    for format_tanggal in ("%d-%m-%Y", "%d/%m/%Y"):
-        try:
-            return datetime.strptime(teks_tanggal, format_tanggal)
-        except ValueError:
-            pass
+    """Mengurai string tanggal event dan mengembalikan (datetime, jenis_error)."""
+    if "-" in teks_tanggal and " " not in teks_tanggal:
+        bagian = teks_tanggal.split("-")
+        bulan_berupa_angka = True
+    elif "/" in teks_tanggal and " " not in teks_tanggal:
+        bagian = teks_tanggal.split("/")
+        bulan_berupa_angka = True
+    else:
+        bagian = teks_tanggal.split()
+        bulan_berupa_angka = False
 
-    bagian = teks_tanggal.split()
     if len(bagian) != 3:
-        return None
+        return None, "format"
 
     hari_teks, bulan_teks, tahun_teks = bagian
-    bulan_angka = BULAN_INDONESIA.get(bulan_teks.lower())
+    if bulan_berupa_angka:
+        if not bulan_teks.isdigit():
+            return None, "format"
+        bulan_angka = int(bulan_teks)
+        if not (1 <= bulan_angka <= 12):
+            return None, "format"
+    else:
+        bulan_angka = BULAN_INDONESIA.get(bulan_teks.lower())
+        if bulan_angka is None:
+            return None, "format"
+
     if (
-        bulan_angka is None
-        or not hari_teks.isdigit()
+        not hari_teks.isdigit()
         or not tahun_teks.isdigit()
         or len(tahun_teks) != 4
     ):
-        return None
+        return None, "format"
 
     try:
-        return datetime(int(tahun_teks), bulan_angka, int(hari_teks))
+        return datetime(int(tahun_teks), bulan_angka, int(hari_teks)), None
     except ValueError:
-        return None
+        return None, "kalender"
 
 
 def validasi_tanggal_event(teks_tanggal):
     """Memvalidasi tanggal event dan mengembalikan (hasil_format, pesan_error)."""
-    tanggal_obj = parse_tanggal_event(teks_tanggal)
-    if tanggal_obj is None:
+    tanggal_obj, jenis_error = parse_tanggal_event(teks_tanggal)
+    if jenis_error == "format":
         return None, (
             "Format tanggal tidak valid! Gunakan 'DD Bulan YYYY' "
             "(contoh: 20 Desember 2026), 'DD-MM-YYYY', atau 'DD/MM/YYYY'."
+        )
+    if jenis_error == "kalender":
+        return None, (
+            "Tanggal tidak ada di kalender! "
+            "Periksa kembali jumlah hari pada bulan tersebut."
         )
 
     if tanggal_obj.date() < datetime.now().date():
