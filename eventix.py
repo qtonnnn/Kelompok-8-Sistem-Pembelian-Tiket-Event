@@ -219,7 +219,16 @@ def kelola_info_event():
     print("===========================================")
     print("Tekan Enter jika tidak ingin mengubah data.\n")
 
-    nama_baru = input(f"Nama Event [{info_event['nama']}]: ").strip()
+    while True:
+        nama_baru = input(f"Nama Event [{info_event['nama']}]: ").strip()
+        if not nama_baru:
+            break
+        if any(karakter.isalpha() for karakter in nama_baru):
+            break
+        print(
+            "Nama event tidak valid! Masukkan nama yang mengandung huruf "
+            "(bukan angka atau simbol saja)."
+        )
     print("Format tanggal: DD Bulan YYYY, DD-MM-YYYY, atau DD/MM/YYYY.")
     while True:
         tanggal_baru = input(f"Tanggal    [{info_event['tanggal']}]: ").strip()
@@ -265,10 +274,23 @@ def kelola_info_event():
 
 def ubah_stok_tiket():
     tampilkan_event_dan_stok()
-    daftar_id_kelas = "/".join(kelas_tiket)
+    kelas_standing = [
+        id_k
+        for id_k, data_k in kelas_tiket.items()
+        if data_k["jenis"] == "standing"
+    ]
+    if not kelas_standing:
+        print(
+            "Tidak ada kelas bertipe standing. "
+            "Stok kelas duduk mengikuti denah kursi."
+        )
+        return
+
+    daftar_id_standing = "/".join(kelas_standing)
     id_kelas = (
         input(
-            f"Masukkan ID kelas yang stoknya akan diubah ({daftar_id_kelas}): "
+            "Masukkan ID kelas standing yang stoknya akan diubah "
+            f"({daftar_id_standing}): "
         )
         .strip()
         .upper()
@@ -549,12 +571,20 @@ def hapus_baris_kursi():
             break
     if punya_riwayat:
         print(
-            "Baris tersebut udah tercatat di riwayat transaksi "
+            "Baris tersebut sudah tercatat di riwayat transaksi "
             "dan tidak dapat dihapus."
         )
         return
 
     id_kelas_dihapus = kelas_baris[indeks_baris]
+    jumlah_kursi_baris = len(denah_kursi[indeks_baris])
+    if not minta_konfirmasi(
+        f"Hapus baris terakhir {label} "
+        f"(kelas {id_kelas_dihapus}, {jumlah_kursi_baris} kursi)? (y/n): "
+    ):
+        print("[INFO] Penghapusan baris dibatalkan.")
+        return
+
     denah_kursi.pop()
     label_baris = label_baris[:-1]
     kelas_baris = kelas_baris[:-1]
@@ -646,12 +676,10 @@ def tambah_item_fnb():
     if not nama_item or not kategori_item:
         print("Nama dan kategori item tidak boleh kosong.")
         return
-    ada_huruf_atau_angka = False
-    for karakter in kategori_item:
-        if karakter.isalnum():
-            ada_huruf_atau_angka = True
-            break
-    if not ada_huruf_atau_angka:
+    if not any(karakter.isalnum() for karakter in nama_item):
+        print("Nama item harus mengandung huruf atau angka.")
+        return
+    if not any(karakter.isalnum() for karakter in kategori_item):
         print("Kategori item harus mengandung huruf atau angka.")
         return
 
@@ -690,8 +718,17 @@ def ubah_item_fnb():
         return
 
     data_item = katalog_fnb[id_item]
+    print("Tekan Enter jika tidak ingin mengubah data.\n")
     nama_item = input(f"Nama [{data_item['nama']}]: ").strip()
+    if nama_item and not any(karakter.isalnum() for karakter in nama_item):
+        print("Nama item harus mengandung huruf atau angka.")
+        return
     kategori_item = input(f"Kategori [{data_item['kategori']}]: ").strip()
+    if kategori_item and not any(
+        karakter.isalnum() for karakter in kategori_item
+    ):
+        print("Kategori item harus mengandung huruf atau angka.")
+        return
     teks_harga = input(f"Harga [{data_item['harga']}]: ").strip()
     teks_stok = input(f"Stok [{data_item['stok']}]: ").strip()
 
@@ -704,6 +741,16 @@ def ubah_item_fnb():
 
     if harga_item <= 0 or stok_item < 0:
         print("Harga harus lebih dari 0 dan stok tidak boleh negatif.")
+        return
+
+    ada_perubahan = (
+        (nama_item and nama_item != data_item["nama"])
+        or (kategori_item and kategori_item != data_item["kategori"])
+        or harga_item != data_item["harga"]
+        or stok_item != data_item["stok"]
+    )
+    if not ada_perubahan:
+        print("[INFO] Tidak ada perubahan pada item F&B.")
         return
 
     if nama_item:
@@ -829,12 +876,17 @@ def proses_pemesanan():
             print("Stok tiket untuk kelas ini sudah habis!")
             return
 
-        jumlah_tiket = int(
-            input(f"Masukkan Jumlah Tiket (Sisa stok: {sisa_stok}): ")
-        )
-        if jumlah_tiket <= 0 or jumlah_tiket > sisa_stok:
-            print("Jumlah tiket tidak valid atau melebihi sisa stok!")
-            return
+        while True:
+            try:
+                jumlah_tiket = int(
+                    input(f"Masukkan Jumlah Tiket (Sisa stok: {sisa_stok}): ")
+                )
+            except ValueError:
+                print("Jumlah tiket harus berupa bilangan bulat!")
+                continue
+            if 1 <= jumlah_tiket <= sisa_stok:
+                break
+            print(f"Jumlah tiket harus antara 1 sampai {sisa_stok}!")
 
         daftar_kursi_dipilih = []
         if data_kelas["jenis"] == "duduk":
@@ -971,7 +1023,15 @@ def proses_pemesanan():
                         "berhasil ditambahkan."
                     )
         else:
-            print("[INFO] F&B hanya tersedia untuk kelas VIP dan VVIP.")
+            kelas_fnb = ", ".join(
+                id_k
+                for id_k, data_k in kelas_tiket.items()
+                if data_k["fnb_tersedia"]
+            )
+            if kelas_fnb:
+                print(f"[INFO] F&B hanya tersedia untuk kelas {kelas_fnb}.")
+            else:
+                print("[INFO] Layanan F&B tidak tersedia untuk kelas mana pun.")
 
         subtotal_tiket = data_kelas["harga"] * jumlah_tiket
         subtotal_fnb = 0
