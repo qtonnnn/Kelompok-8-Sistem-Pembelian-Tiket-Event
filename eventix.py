@@ -124,6 +124,47 @@ def minta_konfirmasi(pesan):
         print("Pilihan tidak valid! Masukkan 'y' atau 'n'.")
 
 
+def hitung_sisa_stok(id_kelas):
+    data_kelas = kelas_tiket[id_kelas]
+    sisa_stok = data_kelas["stok_total"] - hitung_terjual(id_kelas)
+    if data_kelas["jenis"] == "duduk":
+        sisa_stok = min(sisa_stok, hitung_kursi_tersedia(id_kelas))
+    return sisa_stok
+
+
+def parse_kode_kursi(kode_kursi):
+    if len(kode_kursi) < 2:
+        return None, None, "Format kode kursi salah!"
+
+    label = kode_kursi[0]
+    if label not in label_baris:
+        return None, None, "Baris kursi tidak ditemukan!"
+
+    try:
+        indeks_kolom = int(kode_kursi[1:]) - 1
+    except ValueError:
+        return None, None, "Nomor kursi harus berupa angka!"
+
+    indeks_baris = label_baris.index(label)
+    if indeks_kolom < 0 or indeks_kolom >= len(denah_kursi[indeks_baris]):
+        return None, None, "Nomor kursi di luar jangkauan!"
+
+    return indeks_baris, indeks_kolom, None
+
+
+def input_teks_berhuruf(label_prompt, nama_field):
+    while True:
+        nilai = input(label_prompt).strip()
+        if not nilai:
+            return ""
+        if any(karakter.isalpha() for karakter in nilai):
+            return nilai
+        print(
+            f"{nama_field} tidak valid! Masukkan {nama_field.lower()} yang "
+            "mengandung huruf (bukan angka atau simbol saja)."
+        )
+
+
 def tampilkan_event_dan_stok():
     print("\n===========================================")
     print("        INFORMASI EVENT & STOK TIKET")
@@ -136,10 +177,7 @@ def tampilkan_event_dan_stok():
     print("-------------------------------------------")
     for id_kelas, data_kelas in kelas_tiket.items():
         jumlah_terjual = hitung_terjual(id_kelas)
-        stok_tersisa = data_kelas["stok_total"] - jumlah_terjual
-        if data_kelas["jenis"] == "duduk":
-            stok_tersedia_kursi = hitung_kursi_tersedia(id_kelas)
-            stok_tersisa = min(stok_tersisa, stok_tersedia_kursi)
+        stok_tersisa = hitung_sisa_stok(id_kelas)
         print(
             f"{id_kelas:<4} | {data_kelas['nama']:<14} | "
             f"{data_kelas['jenis']:<8} | Rp{data_kelas['harga']:<7} | "
@@ -218,16 +256,9 @@ def kelola_info_event():
     print("===========================================")
     print("Tekan Enter jika tidak ingin mengubah data.\n")
 
-    while True:
-        nama_baru = input(f"Nama Event [{info_event['nama']}]: ").strip()
-        if not nama_baru:
-            break
-        if any(karakter.isalpha() for karakter in nama_baru):
-            break
-        print(
-            "Nama event tidak valid! Masukkan nama yang mengandung huruf "
-            "(bukan angka atau simbol saja)."
-        )
+    nama_baru = input_teks_berhuruf(
+        f"Nama Event [{info_event['nama']}]: ", "Nama event"
+    )
     print("Format tanggal: DD Bulan YYYY, DD-MM-YYYY, atau DD/MM/YYYY.")
     while True:
         tanggal_baru = input(f"Tanggal    [{info_event['tanggal']}]: ").strip()
@@ -238,16 +269,9 @@ def kelola_info_event():
             tanggal_baru = tanggal_tervalidasi
             break
         print(pesan_error)
-    while True:
-        lokasi_baru = input(f"Lokasi     [{info_event['lokasi']}]: ").strip()
-        if not lokasi_baru:
-            break
-        if any(karakter.isalpha() for karakter in lokasi_baru):
-            break
-        print(
-            "Lokasi tidak valid! Masukkan nama lokasi yang mengandung huruf "
-            "(bukan angka atau simbol saja)."
-        )
+    lokasi_baru = input_teks_berhuruf(
+        f"Lokasi     [{info_event['lokasi']}]: ", "Lokasi"
+    )
 
     ada_perubahan = (
         (nama_baru and nama_baru != info_event["nama"])
@@ -449,24 +473,9 @@ def tambah_kursi_pada_baris():
 def ubah_status_kursi():
     tampilkan_denah_kursi()
     kode_kursi = input("Masukkan kode kursi (contoh: A1): ").strip().upper()
-    if len(kode_kursi) < 2:
-        print("Format kode kursi salah.")
-        return
-
-    label = kode_kursi[0]
-    if label not in label_baris:
-        print("Baris kursi tidak ditemukan.")
-        return
-
-    try:
-        indeks_kolom = int(kode_kursi[1:]) - 1
-    except ValueError:
-        print("Nomor kursi harus berupa angka.")
-        return
-
-    indeks_baris = label_baris.index(label)
-    if indeks_kolom < 0 or indeks_kolom >= len(denah_kursi[indeks_baris]):
-        print("Nomor kursi di luar jangkauan.")
+    indeks_baris, indeks_kolom, pesan_error = parse_kode_kursi(kode_kursi)
+    if pesan_error:
+        print(pesan_error)
         return
 
     kursi_dipakai = False
@@ -866,10 +875,7 @@ def proses_pemesanan():
             return
 
         data_kelas = kelas_tiket[id_kelas]
-        terjual = hitung_terjual(id_kelas)
-        sisa_stok = data_kelas["stok_total"] - terjual
-        if data_kelas["jenis"] == "duduk":
-            sisa_stok = min(sisa_stok, hitung_kursi_tersedia(id_kelas))
+        sisa_stok = hitung_sisa_stok(id_kelas)
 
         if sisa_stok <= 0:
             print("Stok tiket untuk kelas ini sudah habis!")
@@ -901,27 +907,11 @@ def proses_pemesanan():
                     .strip()
                     .upper()
                 )
-                if len(kode_kursi) < 2:
-                    print("Format kode kursi salah!")
-                    continue
-
-                label_baris_kursi = kode_kursi[0]
-                try:
-                    indeks_kolom = int(kode_kursi[1:]) - 1
-                except ValueError:
-                    print("Nomor kolom kursi harus angka!")
-                    continue
-
-                if label_baris_kursi not in label_baris:
-                    print("Baris kursi tidak ditemukan!")
-                    continue
-
-                indeks_baris = label_baris.index(label_baris_kursi)
-                if (
-                    indeks_kolom < 0
-                    or indeks_kolom >= len(denah_kursi[indeks_baris])
-                ):
-                    print("Indeks kolom kursi di luar jangkauan!")
+                indeks_baris, indeks_kolom, pesan_error = parse_kode_kursi(
+                    kode_kursi
+                )
+                if pesan_error:
+                    print(pesan_error)
                     continue
 
                 if kelas_baris[indeks_baris] != id_kelas:
