@@ -510,6 +510,13 @@ def ubah_status_kursi():
     )
     sinkronkan_stok_kursi(kelas_baris[indeks_baris])
 
+_parse_tanggal_event_asli = parse_tanggal_event
+
+def parse_tanggal_event(teks_tanggal):
+    bagian = teks_tanggal.split()
+    if len(bagian) == 3 and bagian[1].isdigit():
+        teks_tanggal = "-".join(bagian)
+    return _parse_tanggal_event_asli(teks_tanggal)
 
 def hapus_kursi_dari_baris():
     tampilkan_denah_kursi()
